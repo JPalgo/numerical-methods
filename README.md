@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/JPalgo/numerical-methods/actions/workflows/ci.yml/badge.svg)](https://github.com/JPalgo/numerical-methods/actions/workflows/ci.yml)
 
-Numerical methods implemented from scratch in Python/NumPy: linear solvers (Gauss, LU, Cholesky, Thomas, SVD least squares), Jacobi / Gauss-Seidel / CG, interpolation, root finding, power iteration and quadrature. It started as my exercise sheets for the Numerical Methods course at UJ. Later I cleaned them up into one package with tests. The package is `numerics`. NumPy is used for arrays, and `numpy.linalg` only gives the reference answers in the tests.
+Numerical methods from my Numerical Methods course at UJ, rewritten in Python/NumPy as one package (`numerics`) with tests. It started as my exercise sheets and I cleaned them up later.
+
+NumPy is used for arrays and norms. The least-squares solver uses `np.linalg.svd` for the decomposition itself; the other algorithms are my own code, and in the tests `numpy.linalg` gives the reference answers.
 
 ## Setup
 
@@ -55,7 +57,7 @@ Interpolating f(x) = 1/(1+25x^2) on [-1, 1]:
 | 21 | 59.8 | 0.0153 |
 | 31 | 2390 | 0.00206 |
 
-(The table uses odd n, so there is a node at x = 0. Even n gives somewhat smaller errors but the same growth.)
+(The table uses odd n, so there is a node at x = 0. The right plot uses even n, which gives somewhat smaller errors but the same growth.)
 
 ## Thomas algorithm
 
