@@ -9,14 +9,20 @@ by *finite termination*, which hides the rate the plot is meant to show.)
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 
-from _style import CYAN, ORANGE, WHITE, apply_style, plt, save
 from numerics.iterative import conjugate_gradient, gauss_seidel, jacobi
 from numerics.linear import tridiagonal_to_dense
 
 M = 16  # grid is M x M, so the system has M**2 = 256 unknowns
 TOL = 1e-10
+OUT = Path(__file__).resolve().parent.parent / "docs" / "img" / "convergence.png"
 
 
 def poisson_2d(m: int = M) -> np.ndarray:
@@ -26,44 +32,32 @@ def poisson_2d(m: int = M) -> np.ndarray:
     return np.kron(eye, T) + np.kron(T, eye)
 
 
-def run(m: int = M):
-    A = poisson_2d(m)
-    b = np.random.default_rng(0).standard_normal(m * m)
+def main() -> None:
+    A = poisson_2d()
+    b = np.random.default_rng(0).standard_normal(M * M)
     kw = {"tol": TOL, "max_iter": 20_000}
     results = {
         "Jacobi": jacobi(A, b, **kw),
         "Gauss-Seidel": gauss_seidel(A, b, **kw),
-        "Conjugate gradient": conjugate_gradient(A, b, tol=TOL),
+        "CG": conjugate_gradient(A, b, tol=TOL),
     }
-    return results, float(np.linalg.cond(A))
+    print(f"cond_2(A) = {np.linalg.cond(A):.1f}")
 
-
-def draw(ax, data=None) -> None:
-    results, kappa = data or run()
-    colors = {"Jacobi": ORANGE, "Gauss-Seidel": WHITE, "Conjugate gradient": CYAN}
+    fig, ax = plt.subplots(figsize=(8, 4.5))
     for name, res in results.items():
-        # Plain log x-axis (CG needs tens of steps, Jacobi over a thousand), so start at k = 1;
-        # the k = 0 point (relative residual 1 for x0 = 0) cannot be placed on a log axis.
+        print(f"{name:14s} iterations={res.iterations:5d} converged={res.converged}")
+        # skip k = 0, it can't go on a log x-axis
         k = np.arange(1, len(res.residuals))
-        ax.loglog(k, res.residuals[1:], color=colors[name], label=f"{name} ({res.iterations} it.)")
-    ax.set_xlim(left=1)
-    ax.set_ylim(bottom=TOL / 10, top=1e4)  # headroom for the legend
-    ax.set_xlabel("iteration $k$ (log scale)")
-    ax.set_ylabel(r"relative residual $\|b-Ax_k\|/\|b\|$")
-    ax.set_title(f"2-D Poisson, {M}x{M} grid (n = {M * M}, cond = {kappa:.0f})")
-    ax.legend(loc="upper right")
+        ax.loglog(k, res.residuals[1:], label=f"{name} ({res.iterations} it.)")
+    ax.set_xlabel("iteration")
+    ax.set_ylabel("relative residual")
+    ax.set_title(f"2D Poisson, {M}x{M} grid (n = {M * M})")
+    ax.grid(True, which="major", alpha=0.4)
+    ax.legend()
 
-
-def main() -> None:
-    apply_style()
-    data = run()
-    results, kappa = data
-    print(f"cond_2(A) = {kappa:.1f}")
-    for name, res in results.items():
-        print(f"{name:20s} iterations={res.iterations:5d} converged={res.converged}")
-    fig, ax = plt.subplots(figsize=(8, 4.6))
-    draw(ax, data)
-    save(fig, "convergence.png")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT, dpi=110, bbox_inches="tight")
+    print(f"wrote {OUT}")
 
 
 if __name__ == "__main__":
