@@ -99,6 +99,8 @@ minimise the node polynomial $\prod_k (x - x_k)$ and converge geometrically.
 | 21 | 59.8 | 0.0153 |
 | 31 | 2 390 | 0.00206 |
 
+The table uses odd `n` (even polynomial degree, so a node sits at $x=0$). Even `n` gives smaller errors at the same size, for example equispaced 8.58 at $n=20$ and 334 at $n=30$ (Chebyshev 0.0376 and 0.00516), but the same exponential growth; the right-hand plot uses even `n` from 4 to 40.
+
 Reproduce: `uv run python examples/runge_phenomenon.py`
 
 ### Thomas algorithm: use the structure of the matrix
