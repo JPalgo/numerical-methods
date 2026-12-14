@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/JPalgo/numerical-methods/actions/workflows/ci.yml/badge.svg)](https://github.com/JPalgo/numerical-methods/actions/workflows/ci.yml)
 
-Numerical methods implemented from scratch in Python/NumPy: linear solvers (Gauss, LU, Cholesky, Thomas, SVD least squares), Jacobi / Gauss-Seidel / CG, interpolation, root finding, power iteration and quadrature. It started as my exercise sheets for the Numerical Methods course at UJ. Later I cleaned them up into one package with tests. NumPy is used for arrays, and `numpy.linalg` only gives the reference answers in the tests.
+Numerical methods implemented from scratch in Python/NumPy: linear solvers (Gauss, LU, Cholesky, Thomas, SVD least squares), Jacobi / Gauss-Seidel / CG, interpolation, root finding, power iteration and quadrature. It started as my exercise sheets for the Numerical Methods course at UJ. Later I cleaned them up into one package with tests. The package is `numerics`. NumPy is used for arrays, and `numpy.linalg` only gives the reference answers in the tests.
 
 ## Setup
 
@@ -41,7 +41,7 @@ Singular or non-SPD matrices raise `SingularMatrixError` / `NotPositiveDefiniteE
 
 Gauss-Seidel needs about half the sweeps of Jacobi, because here rho_GS = rho_J^2. CG depends on sqrt(cond) instead of cond. The standard bound would allow about 130 steps, so 58 is better than that.
 
-Note on CG: it minimises the A-norm of the error, not the residual, so the residual doesn't have to go down at every step. I hit this with tridiag(-1, 2, -1), n = 50 and b = all ones. CG finished in exactly 25 steps, but the residual stayed above its starting value for about 20 of them. That's finite termination (b only excites a few eigenvectors), not the real convergence rate. That's why the plot uses a random b. There is a test for this case in `tests/test_iterative.py`.
+Note on CG: it minimises the A-norm of the error, not the residual, so the residual doesn't have to go down at every step. I hit this with tridiag(-1, 2, -1), n = 50 and b = all ones. CG finished in exactly 25 steps, but the residual stayed above its starting value for about 20 of them. That's finite termination (the symmetric b only excites half of the eigenvectors), not the real convergence rate. That's why the plot uses a random b. There is a test for this case in `tests/test_iterative.py`.
 
 ## Runge phenomenon
 
