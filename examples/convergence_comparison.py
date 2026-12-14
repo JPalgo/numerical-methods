@@ -42,11 +42,13 @@ def draw(ax, data=None) -> None:
     results, kappa = data or run()
     colors = {"Jacobi": ORANGE, "Gauss-Seidel": WHITE, "Conjugate gradient": CYAN}
     for name, res in results.items():
-        ax.semilogy(res.residuals, color=colors[name], label=f"{name} ({res.iterations} it.)")
-    ax.set_xscale("symlog", linthresh=50)  # CG needs tens of steps, Jacobi over a thousand
-    ax.set_xlim(left=0)
+        # Plain log x-axis (CG needs tens of steps, Jacobi over a thousand), so start at k = 1;
+        # the k = 0 point (relative residual 1 for x0 = 0) cannot be placed on a log axis.
+        k = np.arange(1, len(res.residuals))
+        ax.loglog(k, res.residuals[1:], color=colors[name], label=f"{name} ({res.iterations} it.)")
+    ax.set_xlim(left=1)
     ax.set_ylim(bottom=TOL / 10, top=1e4)  # headroom for the legend
-    ax.set_xlabel("iteration (linear up to 50, then logarithmic)")
+    ax.set_xlabel("iteration $k$ (log scale)")
     ax.set_ylabel(r"relative residual $\|b-Ax_k\|/\|b\|$")
     ax.set_title(f"2-D Poisson, {M}x{M} grid (n = {M * M}, cond = {kappa:.0f})")
     ax.legend(loc="upper right")
