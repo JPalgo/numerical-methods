@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+
+# C++ build outputs
+cpp/iterative_solvers
+cpp/power_deflation
+*.exe
+*.o
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
