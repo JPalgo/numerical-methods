@@ -76,7 +76,7 @@ $$
 
 so its iteration count scales with $\sqrt{\kappa}$ instead of $\kappa$. Here that bound is pessimistic (it would allow roughly 130 steps; CG needed 58) because it ignores the clustering and repeated eigenvalues of the Laplacian. Two caveats worth knowing:
 
-- CG minimises the $A$-norm of the *error*, not the residual, so the residual norm is not monotone. On this problem it dips and wobbles on the way down.
+- CG minimises the $A$-norm of the *error*, not the residual, so the residual norm is not monotone in general (see the $n = 50$ example below). On this problem it happens to decrease at every step, but at an uneven rate, hence the kinks in the curve.
 - In exact arithmetic CG also terminates after at most as many steps as there are distinct eigenvalues that the starting residual excites. A symmetric right-hand side can therefore make it look unrealistically good: for $\operatorname{tridiag}(-1,2,-1)$ with $n=50$ ($\kappa\approx 1050$) and $b=(1,\dots,1)$, CG finishes in exactly $n/2 = 25$ steps. The $\sqrt\kappa$ bound alone would predict several hundred, and the residual stays above its starting value for about 20 steps before collapsing. That is finite termination, not the convergence rate. `tests/test_iterative.py` checks this case explicitly, which is why the plot above uses a random right-hand side.
 
 Reproduce: `uv run python examples/convergence_comparison.py` (about 25 seconds, dominated by the pure-Python Gauss-Seidel sweeps)
